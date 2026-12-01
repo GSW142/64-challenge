@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>64 챌린지</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --card: #ffffff;
+    --text: #222222;
+    --muted: #6b6b6b;
+    --accent: #2f6fdb;
+    --line: #e3e3e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161616;
+      --card: #222222;
+      --text: #f0f0f0;
+      --muted: #a0a0a0;
+      --accent: #6d9cf0;
+      --line: #333333;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161616;
+    --card: #222222;
+    --text: #f0f0f0;
+    --muted: #a0a0a0;
+    --accent: #6d9cf0;
+    --line: #333333;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Malgun Gothic", "맑은 고딕", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 0 0 80px 0;
+    overflow-x: hidden;
+  }
+  header {
+    padding: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--line);
+  }
+  main { padding: 16px; }
+  section.screen { display: none; }
+  section.screen.active { display: block; }
+  section.screen h2 { margin: 0 0 8px 0; font-size: 18px; }
+  section.screen p { margin: 0; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  nav.bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+  }
+  nav.bottom button {
+    flex: 1;
+    padding: 14px 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  nav.bottom button.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>64 챌린지</header>
+<div id="backup-banner" hidden style="padding:10px 16px;background:#fff4e5;color:#7a4a00;font-size:14px;border-bottom:1px solid var(--line);"></div>
+
+<main>
+  <section class="screen active" id="screen-weight" aria-label="체중">
+    <h2>체중</h2>
+    <div class="card">
+      <label for="w-date">날짜</label><br>
+      <input type="date" id="w-date" style="font-size:16px;width:100%;max-width:100%;padding:8px;margin:4px 0 12px 0;">
+      <label for="w-value">체중 (kg)</label><br>
+      <input type="number" id="w-value" step="0.1" inputmode="decimal" placeholder="예: 51.5" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="w-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">저장</button>
+      <p id="w-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+    <div class="card">
+      <h2>이번 주 평균</h2>
+      <p id="w-week">기록이 없습니다.</p>
+    </div>
+    <div class="card">
+      <h2>기록 목록</h2>
+      <ul id="w-list" style="list-style:none;padding:0;margin:0;"></ul>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-meal" aria-label="식사">
+    <h2>식사</h2>
+
+    <div class="card">
+      <h2>1. 음식 등록 (1인분 기준)</h2>
+      <label for="f-name">음식 이름</label><br>
+      <input type="text" id="f-name" placeholder="예: 밥" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="f-kcal">1인분 칼로리 (kcal)</label><br>
+      <input type="number" id="f-kcal" inputmode="decimal" placeholder="예: 300" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="f-protein">1인분 단백질 (g)</label><br>
+      <input type="number" id="f-protein" inputmode="decimal" placeholder="예: 5" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="f-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">음식 등록</button>
+      <p id="f-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>2. 먹은 음식 기록</h2>
+      <label for="m-date">날짜</label><br>
+      <input type="date" id="m-date" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="m-time">식사 시간</label><br>
+      <select id="m-time" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+        <option value="아침">아침</option>
+        <option value="점심">점심</option>
+        <option value="저녁">저녁</option>
+      </select>
+      <label for="m-food">음식</label><br>
+      <select id="m-food" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;"></select>
+      <label for="m-servings">먹은 인분 (예: 0.5, 1, 1.5)</label><br>
+      <input type="number" id="m-servings" step="0.5" min="0.5" inputmode="decimal" value="1" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="m-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">기록하기</button>
+      <p id="m-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>3. 오늘 합계</h2>
+      <p id="sum-kcal" style="color:var(--text);font-size:17px;">-</p>
+      <p id="sum-protein" style="color:var(--text);font-size:17px;">-</p>
+      <p id="sum-msg" style="margin-top:8px;"></p>
+    </div>
+
+    <div class="card">
+      <h2>기록 목록 (선택한 날짜)</h2>
+      <ul id="m-list" style="list-style:none;padding:0;margin:0;"></ul>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-workout" aria-label="운동">
+    <h2>운동</h2>
+
+    <div class="card">
+      <h2>이번 주 운동</h2>
+      <p id="w2-count" style="color:var(--text);font-size:17px;">-</p>
+    </div>
+
+    <div class="card">
+      <h2>운동 기록</h2>
+      <label for="e-date">날짜</label><br>
+      <input type="date" id="e-date" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="e-name">운동 이름</label><br>
+      <input type="text" id="e-name" list="e-names" placeholder="예: 체스트프레스 머신" style="font-size:16px;width:100%;padding:8px;margin:4px 0 6px 0;">
+      <datalist id="e-names"></datalist>
+      <p id="e-prev" style="margin:0 0 10px 0;font-size:14px;"></p>
+      <label for="e-kg">무게 (kg)</label><br>
+      <input type="number" id="e-kg" step="0.5" inputmode="decimal" placeholder="예: 20" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="e-sets">세트 수</label><br>
+      <input type="number" id="e-sets" step="1" inputmode="numeric" placeholder="예: 3" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="e-reps">횟수 (한 세트당)</label><br>
+      <input type="number" id="e-reps" step="1" inputmode="numeric" placeholder="예: 10" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="e-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">기록하기</button>
+      <p id="e-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>기록 목록 (선택한 날짜)</h2>
+      <ul id="e-list" style="list-style:none;padding:0;margin:0;"></ul>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-progress" aria-label="진행">
+    <h2>진행</h2>
+    <div class="card">
+      <p>목표 체중</p>
+      <p id="p-target" style="color:var(--text);font-size:20px;font-weight:700;">64 kg</p>
+      <p style="margin-top:12px;">현재 체중 (가장 최근 기록)</p>
+      <p id="p-now" style="color:var(--text);font-size:18px;font-weight:700;">-</p>
+    </div>
+    <div class="card">
+      <h2>이번 주 요약 (월~일)</h2>
+      <p id="wk-weight" style="color:var(--text);">체중: -</p>
+      <p id="wk-meal" style="color:var(--text);margin-top:8px;">식사: -</p>
+      <p id="wk-workout" style="color:var(--text);margin-top:8px;">운동: -</p>
+    </div>
+
+    <div class="card">
+      <h2>지금 속도 기준</h2>
+      <p id="p-result" style="color:var(--text);font-size:17px;">계산 중입니다.</p>
+      <p id="p-rate" style="margin-top:8px;"></p>
+      <p style="margin-top:12px;font-size:13px;">최근 4주 기록으로 계산합니다. 기록이 4주보다 짧으면 계산하지 않습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>인바디 기록 (한 달에 한 번)</h2>
+      <p id="ib-status" style="margin-bottom:8px;"></p>
+      <label for="ib-date">측정 날짜</label><br>
+      <input type="date" id="ib-date" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-weight">체중 (kg)</label><br>
+      <input type="number" id="ib-weight" step="0.1" inputmode="decimal" placeholder="예: 51.5" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-muscle">골격근량 (kg)</label><br>
+      <input type="number" id="ib-muscle" step="0.1" inputmode="decimal" placeholder="예: 22.6" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-fatmass">체지방량 (kg)</label><br>
+      <input type="number" id="ib-fatmass" step="0.1" inputmode="decimal" placeholder="예: 8.0" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-fat">체지방률 (%)</label><br>
+      <input type="number" id="ib-fat" step="0.1" inputmode="decimal" placeholder="예: 16.3" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-bmi">BMI (kg/m²)</label><br>
+      <input type="number" id="ib-bmi" step="0.1" inputmode="decimal" placeholder="예: 17.0" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ib-visceral">내장지방레벨 (1~20)</label><br>
+      <input type="number" id="ib-visceral" step="1" inputmode="numeric" placeholder="예: 2" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="ib-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">인바디 저장</button>
+      <p id="ib-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+      <ul id="ib-list" style="list-style:none;padding:0;margin:12px 0 0 0;"></ul>
+    </div>
+
+    <div class="card">
+      <h2>주간 사진 (주 1회)</h2>
+      <p id="ph-status" style="margin-bottom:8px;"></p>
+      <label for="ph-date">촬영 날짜</label><br>
+      <input type="date" id="ph-date" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ph-file">사진 선택</label><br>
+      <input type="file" id="ph-file" accept="image/*" style="font-size:16px;width:100%;margin:4px 0 12px 0;">
+      <button type="button" id="ph-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">사진 저장</button>
+      <p id="ph-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+      <div id="ph-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-settings" aria-label="설정">
+    <h2>설정</h2>
+    <div class="card">
+      <h2>초기 체력 기록</h2>
+      <label for="ft-push">푸시업 최대 개수 (가슴)</label><br>
+      <input type="number" id="ft-push" step="1" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ft-squat">스쿼트 15회 가능 여부 (다리)</label><br>
+      <select id="ft-squat" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+        <option value="">선택 안 함</option>
+        <option value="yes">가능</option>
+        <option value="no">불가능</option>
+      </select>
+      <label for="ft-plank">플랭크 최대 시간 (초, 코어)</label><br>
+      <input type="number" id="ft-plank" step="1" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ft-lat">랫풀다운: 10회 편한 무게 (kg, 등)</label><br>
+      <input type="number" id="ft-lat" step="0.5" inputmode="decimal" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="ft-chest">체스트프레스: 10회 편한 무게 (kg, 가슴)</label><br>
+      <input type="number" id="ft-chest" step="0.5" inputmode="decimal" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="ft-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">초기 체력 저장</button>
+      <p id="ft-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>헬스장 머신 목록</h2>
+      <p style="margin-bottom:8px;">헬스장 방문 후 입력하세요. 한 줄에 머신 하나씩 적습니다.</p>
+      <textarea id="mc-list" rows="6" placeholder="예: 레그프레스" style="font-size:16px;width:100%;padding:8px;"></textarea>
+      <button type="button" id="mc-save" style="width:100%;padding:12px;margin-top:10px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">머신 목록 저장</button>
+      <p id="mc-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>기준 숫자 바꾸기</h2>
+      <p id="st-now" style="margin-bottom:8px;"></p>
+      <label for="st-target">목표 체중 (kg)</label><br>
+      <input type="number" id="st-target" step="0.5" inputmode="decimal" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="st-kcal">하루 칼로리 목표 (kcal)</label><br>
+      <input type="number" id="st-kcal" step="50" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="st-protmin">단백질 하한 (g)</label><br>
+      <input type="number" id="st-protmin" step="1" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="st-protmax">단백질 상한 (g)</label><br>
+      <input type="number" id="st-protmax" step="1" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 10px 0;">
+      <label for="st-workout">주 운동 목표 (회)</label><br>
+      <input type="number" id="st-workout" step="1" inputmode="numeric" style="font-size:16px;width:100%;padding:8px;margin:4px 0 12px 0;">
+      <button type="button" id="st-save" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">기준 숫자 저장</button>
+      <p id="st-msg" role="alert" style="margin-top:10px;color:#c0392b;"></p>
+    </div>
+
+    <div class="card">
+      <h2>백업과 복원</h2>
+      <p style="margin-bottom:8px;">모든 기록(체중, 식사, 운동, 인바디, 사진, 설정)을 한 파일로 저장하고, 그 파일로 되돌릴 수 있습니다.</p>
+      <p id="bk-last" style="margin-bottom:12px;"></p>
+      <button type="button" id="bk-export" style="width:100%;padding:12px;font-size:16px;border:none;border-radius:8px;background:var(--accent);color:#fff;">백업하기 (파일 내려받기)</button>
+      <p id="bk-export-msg" role="alert" style="margin:8px 0 16px 0;"></p>
+      <label for="bk-file">백업 파일 고르기</label><br>
+      <input type="file" id="bk-file" accept=".json,application/json" style="font-size:16px;width:100%;margin:4px 0 12px 0;">
+      <button type="button" id="bk-import" style="width:100%;padding:12px;font-size:16px;border:1px solid var(--accent);border-radius:8px;background:none;color:var(--accent);">복원하기</button>
+      <p id="bk-import-msg" role="alert" style="margin-top:10px;"></p>
+    </div>
+
+    <div class="card">
+      <h2>안내</h2>
+      <p>브라우저의 사이트 데이터를 지우면 모든 기록이 사라집니다. 백업 기능(9단계)을 꼭 사용해 주세요.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button type="button" class="active" data-target="screen-weight">체중</button>
+  <button type="button" data-target="screen-meal">식사</button>
+  <button type="button" data-target="screen-workout">운동</button>
+  <button type="button" data-target="screen-progress">진행</button>
+  <button type="button" data-target="screen-settings">설정</button>
+</nav>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('nav.bottom button');
+    var screens = document.querySelectorAll('section.screen');
+
+    function show(targetId) {
+      for (var i = 0; i < screens.length; i++) {
+        screens[i].classList.toggle('active', screens[i].id === targetId);
+      }
+      for (var j = 0; j < buttons.length; j++) {
+        buttons[j].classList.toggle('active', buttons[j].getAttribute('data-target') === targetId);
+      }
+    }
+
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].addEventListener('click', function (e) {
+        show(e.currentTarget.getAttribute('data-target'));
+      });
+    }
+  })();
+</script>
+
+<script>
+  (function () {
+    var KEY = 'weights_v1';
+    var MIN_KG = 0;   // 0 이하는 저장하지 않음
+    var MAX_KG = 100; // 100 이상은 저장하지 않음
+
+    function loadWeights() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWeights(arr) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(arr));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function todayStr() {
+      var d = new Date();
+      var m = ('0' + (d.getMonth() + 1)).slice(-2);
+      var day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    // 날짜 문자열(YYYY-MM-DD)을 그 주 월요일 문자열로 바꿈
+    function mondayOf(dateStr) {
+      var p = dateStr.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      var diff = (d.getDay() + 6) % 7; // 월요일=0
+      d.setDate(d.getDate() - diff);
+      var m = ('0' + (d.getMonth() + 1)).slice(-2);
+      var day = ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    var dateEl = document.getElementById('w-date');
+    var valueEl = document.getElementById('w-value');
+    var saveBtn = document.getElementById('w-save');
+    var msgEl = document.getElementById('w-msg');
+    var weekEl = document.getElementById('w-week');
+    var listEl = document.getElementById('w-list');
+
+    function render() {
+      var arr = loadWeights();
+      arr.sort(function (a, b) { return a.date < b.date ? 1 : -1; }); // 최신순
+
+      // 목록
+      listEl.innerHTML = '';
+      if (arr.length === 0) {
+        var empty = document.createElement('li');
+        empty.textContent = '아직 기록이 없습니다.';
+        empty.style.color = 'var(--muted)';
+        listEl.appendChild(empty);
+      }
+      arr.forEach(function (r) {
+        var li = document.createElement('li');
+        li.style.padding = '8px 0';
+        li.style.borderBottom = '1px solid var(--line)';
+        li.textContent = r.date + '  ' + r.kg + ' kg';
+        listEl.appendChild(li);
+      });
+
+      // 이번 주 평균 (선택한 날짜가 있는 주 기준, 기본은 오늘)
+      var base = dateEl.value || todayStr();
+      var mon = mondayOf(base);
+      var sum = 0, count = 0;
+      arr.forEach(function (r) {
+        if (mondayOf(r.date) === mon) { sum += r.kg; count++; }
+      });
+      if (count === 0) {
+        weekEl.textContent = '이 주의 기록이 없습니다.';
+      } else {
+        weekEl.textContent = '평균 ' + (sum / count).toFixed(1) + ' kg (기록 ' + count + '일)';
+      }
+    }
+
+    function save() {
+      msgEl.textContent = '';
+      msgEl.style.color = '#c0392b';
+      var date = dateEl.value;
+      var kg = parseFloat(valueEl.value);
+
+      if (!date) {
+        msgEl.textContent = '날짜를 입력해 주세요.';
+        return;
+      }
+      if (isNaN(kg) || kg <= MIN_KG || kg >= MAX_KG) {
+        msgEl.textContent = '체중은 ' + MIN_KG + 'kg보다 크고 ' + MAX_KG + 'kg보다 작게 입력해 주세요.';
+        return;
+      }
+
+      var arr = loadWeights().filter(function (r) { return r.date !== date; }); // 같은 날짜는 덮어씀
+      arr.push({ date: date, kg: Math.round(kg * 10) / 10 });
+
+      if (!saveWeights(arr)) {
+        msgEl.textContent = '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        return;
+      }
+      valueEl.value = '';
+      msgEl.style.color = 'var(--accent)';
+      msgEl.textContent = '저장했습니다.';
+      render();
+    }
+
+    dateEl.value = todayStr();
+    saveBtn.addEventListener('click', save);
+    dateEl.addEventListener('change', render);
+    render();
+  })();
+</script>
+
+<script>
+  (function () {
+    var KEY = 'weights_v1';
+    function getSettings() {
+      var d = { target: 64, kcal: 2600, protMin: 90, protMax: 110, workoutTarget: 4 };
+      try {
+        var raw = localStorage.getItem('settings_v1');
+        var s = raw ? JSON.parse(raw) : {};
+        for (var k in s) { if (typeof s[k] === 'number') d[k] = s[k]; }
+      } catch (e) {}
+      return d;
+    }
+    var TARGET_KG = getSettings().target;        // 목표 체중
+    var WINDOW_DAYS = 28;      // 최근 4주
+    var PLAN_KG_PER_MONTH = 1; // 12개월 계획 속도 (한 달 약 1kg)
+
+    function loadWeights() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // YYYY-MM-DD -> 1970년 이후 일수 (날짜 차이 계산용)
+    function dayNumber(dateStr) {
+      var p = dateStr.split('-');
+      var t = Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return Math.round(t / 86400000);
+    }
+
+    function todayNumber() {
+      var d = new Date();
+      return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    }
+
+    var nowEl = document.getElementById('p-now');
+    var resultEl = document.getElementById('p-result');
+    var rateEl = document.getElementById('p-rate');
+
+    function render() {
+      var arr = loadWeights();
+      document.getElementById('p-target').textContent = TARGET_KG + ' kg';
+      if (arr.length === 0) {
+        nowEl.textContent = '기록 없음';
+        resultEl.textContent = '데이터가 더 필요합니다. 체중 기록을 먼저 입력해 주세요.';
+        rateEl.textContent = '';
+        return;
+      }
+
+      arr.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); // 오래된 순
+      var latest = arr[arr.length - 1];
+      nowEl.textContent = latest.kg + ' kg (' + latest.date + ')';
+
+      if (latest.kg >= TARGET_KG) {
+        resultEl.textContent = '목표 체중에 도달했습니다.';
+        rateEl.textContent = '';
+        return;
+      }
+
+      // 최근 4주 기록만 사용
+      var today = todayNumber();
+      var recent = arr.filter(function (r) {
+        return today - dayNumber(r.date) <= WINDOW_DAYS;
+      });
+
+      var span = 0;
+      if (recent.length >= 2) {
+        span = dayNumber(recent[recent.length - 1].date) - dayNumber(recent[0].date);
+      }
+      if (recent.length < 2 || span < WINDOW_DAYS) {
+        resultEl.textContent = '데이터가 더 필요합니다. 최근 4주 동안 기록이 있어야 계산할 수 있습니다.';
+        rateEl.textContent = '';
+        return;
+      }
+
+      // 최소제곱법으로 하루 증가량 계산
+      var n = recent.length, sx = 0, sy = 0, sxy = 0, sxx = 0;
+      var x0 = dayNumber(recent[0].date);
+      recent.forEach(function (r) {
+        var x = dayNumber(r.date) - x0;
+        sx += x; sy += r.kg; sxy += x * r.kg; sxx += x * x;
+      });
+      var slopePerDay = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+      var perMonth = slopePerDay * 30.4;
+
+      rateEl.textContent = '현재 속도: 한 달에 약 ' + perMonth.toFixed(2) + ' kg';
+
+      if (perMonth <= 0) {
+        resultEl.textContent = '최근 4주 동안 체중이 늘지 않았습니다. 식사와 운동 기록을 점검해 주세요.';
+        return;
+      }
+
+      var remaining = TARGET_KG - latest.kg;
+      var months = remaining / perMonth;
+      resultEl.textContent = '지금 속도면 ' + TARGET_KG + 'kg까지 약 ' + months.toFixed(1) + '개월 남았습니다.';
+
+      var status;
+      if (perMonth > PLAN_KG_PER_MONTH * 1.3) status = '빠름 (너무 빠르면 칼로리를 줄이는 것을 검토하세요)';
+      else if (perMonth >= PLAN_KG_PER_MONTH * 0.7) status = '적정 (계획 속도 한 달 약 1kg 근처)';
+      else status = '느림 (칼로리와 운동 기록을 점검해 보세요)';
+      rateEl.textContent += ' / ' + status;
+    }
+
+    document.querySelector('nav.bottom button[data-target="screen-progress"]')
+      .addEventListener('click', render);
+    render();
+  })();
+</script>
+
+<script>
+  (function () {
+    var FOODS_KEY = 'foods_v1';
+    var MEALS_KEY = 'meals_v1';
+    function getSettings() {
+      var d = { target: 64, kcal: 2600, protMin: 90, protMax: 110, workoutTarget: 4 };
+      try {
+        var raw = localStorage.getItem('settings_v1');
+        var s = raw ? JSON.parse(raw) : {};
+        for (var k in s) { if (typeof s[k] === 'number') d[k] = s[k]; }
+      } catch (e) {}
+      return d;
+    }
+    var KCAL_TARGET = getSettings().kcal;        // 하루 목표 칼로리
+    var KCAL_TOLERANCE = 0.1;      // ±10% 안이면 목표 범위
+    var PROTEIN_MIN = getSettings().protMin;          // 하루 단백질 목표 하한 (g)
+    var PROTEIN_MAX = getSettings().protMax;         // 하루 단백질 목표 상한 (g)
+
+    function readList(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function writeList(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); return true; }
+      catch (e) { return false; }
+    }
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+
+    var fName = document.getElementById('f-name');
+    var fKcal = document.getElementById('f-kcal');
+    var fProt = document.getElementById('f-protein');
+    var fSave = document.getElementById('f-save');
+    var fMsg = document.getElementById('f-msg');
+    var mDate = document.getElementById('m-date');
+    var mTime = document.getElementById('m-time');
+    var mFood = document.getElementById('m-food');
+    var mServ = document.getElementById('m-servings');
+    var mSave = document.getElementById('m-save');
+    var mMsg = document.getElementById('m-msg');
+    var mList = document.getElementById('m-list');
+    var sumKcal = document.getElementById('sum-kcal');
+    var sumProt = document.getElementById('sum-protein');
+    var sumMsg = document.getElementById('sum-msg');
+
+    function setMsg(el, text, ok) {
+      el.textContent = text;
+      el.style.color = ok ? 'var(--accent)' : '#c0392b';
+    }
+
+    function renderFoodOptions() {
+      var foods = readList(FOODS_KEY);
+      mFood.innerHTML = '';
+      if (foods.length === 0) {
+        var o = document.createElement('option');
+        o.textContent = '먼저 음식을 등록해 주세요';
+        o.value = '';
+        mFood.appendChild(o);
+        return;
+      }
+      foods.forEach(function (f) {
+        var o = document.createElement('option');
+        o.value = f.id;
+        o.textContent = f.name + ' (1인분 ' + f.kcal + 'kcal)';
+        mFood.appendChild(o);
+      });
+    }
+
+    function renderDay() {
+      var date = mDate.value || todayStr();
+      var meals = readList(MEALS_KEY).filter(function (m) { return m.date === date; });
+      var totalKcal = 0, totalProt = 0;
+      mList.innerHTML = '';
+
+      if (meals.length === 0) {
+        var empty = document.createElement('li');
+        empty.textContent = '이 날의 기록이 없습니다.';
+        empty.style.color = 'var(--muted)';
+        mList.appendChild(empty);
+      }
+
+      meals.forEach(function (m) {
+        totalKcal += m.kcal;
+        totalProt += m.protein;
+        var li = document.createElement('li');
+        li.style.padding = '8px 0';
+        li.style.borderBottom = '1px solid var(--line)';
+        li.textContent = m.time + ' · ' + m.name + ' ' + m.servings + '인분 · ' +
+          Math.round(m.kcal) + 'kcal, ' + (Math.round(m.protein * 10) / 10) + 'g';
+        mList.appendChild(li);
+      });
+
+      totalKcal = Math.round(totalKcal);
+      totalProt = Math.round(totalProt * 10) / 10;
+      sumKcal.textContent = '칼로리: ' + totalKcal + ' / 목표 약 ' + KCAL_TARGET + 'kcal';
+      sumProt.textContent = '단백질: ' + totalProt + 'g / 목표 ' + PROTEIN_MIN + '~' + PROTEIN_MAX + 'g';
+
+      var kcalLow = KCAL_TARGET * (1 - KCAL_TOLERANCE), kcalHigh = KCAL_TARGET * (1 + KCAL_TOLERANCE);
+      var parts = [];
+      if (meals.length === 0) {
+        sumMsg.textContent = '';
+        return;
+      }
+      if (totalKcal < kcalLow) parts.push('칼로리가 목표보다 적습니다.');
+      else if (totalKcal > kcalHigh) parts.push('칼로리가 목표보다 많습니다.');
+      else parts.push('칼로리는 목표 범위 안입니다.');
+      if (totalProt < PROTEIN_MIN) parts.push('단백질이 부족합니다.');
+      else if (totalProt > PROTEIN_MAX) parts.push('단백질이 목표보다 많습니다.');
+      else parts.push('단백질은 목표 범위 안입니다.');
+      sumMsg.textContent = parts.join(' ');
+    }
+
+    fSave.addEventListener('click', function () {
+      var name = fName.value.trim();
+      var kcal = parseFloat(fKcal.value);
+      var prot = parseFloat(fProt.value);
+      if (!name) return setMsg(fMsg, '음식 이름을 입력해 주세요.', false);
+      if (isNaN(kcal) || kcal <= 0) return setMsg(fMsg, '1인분 칼로리는 0보다 커야 합니다.', false);
+      if (isNaN(prot) || prot < 0) return setMsg(fMsg, '단백질은 0 이상이어야 합니다.', false);
+
+      var foods = readList(FOODS_KEY);
+      foods.push({ id: String(Date.now()), name: name, kcal: kcal, protein: prot });
+      if (!writeList(FOODS_KEY, foods)) return setMsg(fMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+
+      fName.value = ''; fKcal.value = ''; fProt.value = '';
+      setMsg(fMsg, '음식을 등록했습니다.', true);
+      renderFoodOptions();
+    });
+
+    mSave.addEventListener('click', function () {
+      var foodId = mFood.value;
+      var servings = parseFloat(mServ.value);
+      var date = mDate.value;
+      if (!date) return setMsg(mMsg, '날짜를 입력해 주세요.', false);
+      if (!foodId) return setMsg(mMsg, '먼저 음식을 등록해 주세요.', false);
+      if (isNaN(servings) || servings <= 0) return setMsg(mMsg, '인분은 0보다 커야 합니다.', false);
+
+      var food = readList(FOODS_KEY).filter(function (f) { return f.id === foodId; })[0];
+      if (!food) return setMsg(mMsg, '선택한 음식을 찾을 수 없습니다.', false);
+
+      var meals = readList(MEALS_KEY);
+      meals.push({
+        id: String(Date.now()), date: date, time: mTime.value,
+        name: food.name, servings: servings,
+        kcal: food.kcal * servings, protein: food.protein * servings
+      });
+      if (!writeList(MEALS_KEY, meals)) return setMsg(mMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+
+      setMsg(mMsg, '기록했습니다.', true);
+      renderDay();
+    });
+
+    mDate.value = todayStr();
+    mDate.addEventListener('change', renderDay);
+    renderFoodOptions();
+    renderDay();
+  })();
+</script>
+
+<script>
+  (function () {
+    var KEY = 'workouts_v1';
+    function getSettings() {
+      var d = { target: 64, kcal: 2600, protMin: 90, protMax: 110, workoutTarget: 4 };
+      try {
+        var raw = localStorage.getItem('settings_v1');
+        var s = raw ? JSON.parse(raw) : {};
+        for (var k in s) { if (typeof s[k] === 'number') d[k] = s[k]; }
+      } catch (e) {}
+      return d;
+    }
+    var WEEK_TARGET = getSettings().workoutTarget; // 주 목표 운동 횟수
+
+    function readList() {
+      try {
+        var raw = localStorage.getItem(KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function writeList(arr) {
+      try { localStorage.setItem(KEY, JSON.stringify(arr)); return true; }
+      catch (e) { return false; }
+    }
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    // 날짜가 속한 주의 월요일 (YYYY-MM-DD)
+    function mondayOf(dateStr) {
+      var p = dateStr.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+
+    var eDate = document.getElementById('e-date');
+    var eName = document.getElementById('e-name');
+    var eNames = document.getElementById('e-names');
+    var ePrev = document.getElementById('e-prev');
+    var eKg = document.getElementById('e-kg');
+    var eSets = document.getElementById('e-sets');
+    var eReps = document.getElementById('e-reps');
+    var eSave = document.getElementById('e-save');
+    var eMsg = document.getElementById('e-msg');
+    var eList = document.getElementById('e-list');
+    var wCount = document.getElementById('w2-count');
+
+    function setMsg(text, ok) {
+      eMsg.textContent = text;
+      eMsg.style.color = ok ? 'var(--accent)' : '#c0392b';
+    }
+
+    // 같은 이름의 가장 최근 기록을 찾아서 보여줌
+    function showPrevious() {
+      var name = eName.value.trim();
+      ePrev.textContent = '';
+      if (!name) return;
+      var same = readList().filter(function (r) { return r.name === name; });
+      if (same.length === 0) {
+        ePrev.textContent = '이 운동의 지난 기록이 없습니다.';
+        ePrev.style.color = 'var(--muted)';
+        return;
+      }
+      same.sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
+      var r = same[0];
+      ePrev.textContent = '지난 기록 (' + r.date + '): ' + r.kg + 'kg × ' + r.sets + '세트 × ' + r.reps + '회';
+      ePrev.style.color = 'var(--muted)';
+    }
+
+    function renderNames() {
+      var names = {};
+      readList().forEach(function (r) { names[r.name] = true; });
+      eNames.innerHTML = '';
+      Object.keys(names).forEach(function (n) {
+        var o = document.createElement('option');
+        o.value = n;
+        eNames.appendChild(o);
+      });
+    }
+
+    function renderWeek() {
+      var base = eDate.value || todayStr();
+      var mon = mondayOf(base);
+      var days = {};
+      readList().forEach(function (r) {
+        if (mondayOf(r.date) === mon) days[r.date] = true; // 운동한 날짜 기준으로 셈
+      });
+      var count = Object.keys(days).length;
+      if (count >= WEEK_TARGET) {
+        wCount.textContent = '이번 주 ' + count + '회 운동 (목표 ' + WEEK_TARGET + '회 달성)';
+      } else {
+        wCount.textContent = '이번 주 ' + count + '회 운동 (목표 ' + WEEK_TARGET + '회, ' + (WEEK_TARGET - count) + '회 더 필요)';
+      }
+    }
+
+    function renderDay() {
+      var date = eDate.value || todayStr();
+      var rows = readList().filter(function (r) { return r.date === date; });
+      rows.sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
+      eList.innerHTML = '';
+      if (rows.length === 0) {
+        var empty = document.createElement('li');
+        empty.textContent = '이 날의 운동 기록이 없습니다.';
+        empty.style.color = 'var(--muted)';
+        eList.appendChild(empty);
+        return;
+      }
+      rows.forEach(function (r) {
+        var li = document.createElement('li');
+        li.style.padding = '8px 0';
+        li.style.borderBottom = '1px solid var(--line)';
+        li.textContent = r.name + ' · ' + r.kg + 'kg × ' + r.sets + '세트 × ' + r.reps + '회';
+        eList.appendChild(li);
+      });
+    }
+
+    eSave.addEventListener('click', function () {
+      var date = eDate.value;
+      var name = eName.value.trim();
+      var kg = parseFloat(eKg.value);
+      var sets = parseInt(eSets.value, 10);
+      var reps = parseInt(eReps.value, 10);
+      if (!date) return setMsg('날짜를 입력해 주세요.', false);
+      if (!name) return setMsg('운동 이름을 입력해 주세요.', false);
+      if (isNaN(kg) || kg < 0) return setMsg('무게는 0 이상이어야 합니다. (맨몸 운동이면 0)', false);
+      if (isNaN(sets) || sets <= 0) return setMsg('세트 수는 1 이상이어야 합니다.', false);
+      if (isNaN(reps) || reps <= 0) return setMsg('횟수는 1 이상이어야 합니다.', false);
+
+      var rows = readList();
+      rows.push({ id: String(Date.now()), ts: Date.now(), date: date, name: name, kg: kg, sets: sets, reps: reps });
+      if (!writeList(rows)) return setMsg('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+
+      setMsg('기록했습니다.', true);
+      eKg.value = ''; eSets.value = ''; eReps.value = '';
+      renderNames();
+      showPrevious();
+      renderWeek();
+      renderDay();
+    });
+
+    eName.addEventListener('input', showPrevious);
+    eName.addEventListener('change', showPrevious);
+    eDate.addEventListener('change', function () { renderWeek(); renderDay(); });
+
+    eDate.value = todayStr();
+    renderNames();
+    renderWeek();
+    renderDay();
+  })();
+</script>
+
+<script>
+  (function () {
+    var IB_KEY = 'inbody_v1';
+    var PH_KEY = 'photos_v1';
+    var PHOTO_MAX_SIDE = 600;        // 사진을 줄이는 최대 크기 (px)
+    var PHOTO_MAX_CHARS = 300000;    // 저장 한 장의 최대 크기 (글자 수, 약 300KB)
+
+    function readList(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function writeList(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); return true; }
+      catch (e) { return false; }
+    }
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function mondayOf(dateStr) {
+      var p = dateStr.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function monthOf(dateStr) { return dateStr.slice(0, 7); }
+
+    function setMsg(el, text, ok) {
+      el.textContent = text;
+      el.style.color = ok ? 'var(--accent)' : '#c0392b';
+    }
+
+    // ---------- 인바디 ----------
+    var ibDate = document.getElementById('ib-date');
+    var ibWeight = document.getElementById('ib-weight');
+    var ibMuscle = document.getElementById('ib-muscle');
+    var ibFatMass = document.getElementById('ib-fatmass');
+    var ibFat = document.getElementById('ib-fat');
+    var ibBmi = document.getElementById('ib-bmi');
+    var ibVisceral = document.getElementById('ib-visceral');
+    var ibSave = document.getElementById('ib-save');
+    var ibMsg = document.getElementById('ib-msg');
+    var ibList = document.getElementById('ib-list');
+    var ibStatus = document.getElementById('ib-status');
+
+    function renderInbody() {
+      var rows = readList(IB_KEY);
+      rows.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      var thisMonth = monthOf(todayStr());
+      var done = rows.some(function (r) { return monthOf(r.date) === thisMonth; });
+      ibStatus.textContent = done ? '이번 달 인바디: 입력했습니다.' : '이번 달 인바디: 아직 입력하지 않았습니다.';
+      ibStatus.style.color = done ? 'var(--accent)' : 'var(--muted)';
+
+      ibList.innerHTML = '';
+      if (rows.length === 0) {
+        var e = document.createElement('li');
+        e.textContent = '인바디 기록이 없습니다.';
+        e.style.color = 'var(--muted)';
+        ibList.appendChild(e);
+      }
+      rows.forEach(function (r) {
+        var li = document.createElement('li');
+        li.style.padding = '8px 0';
+        li.style.borderBottom = '1px solid var(--line)';
+        li.textContent = r.date +
+          ' · 체중 ' + (r.weight != null ? r.weight + 'kg' : '-') +
+          ' · 골격근량 ' + r.muscle + 'kg' +
+          ' · 체지방량 ' + (r.fatMass != null ? r.fatMass + 'kg' : '-') +
+          ' · 체지방률 ' + r.fat + '%' +
+          ' · BMI ' + (r.bmi != null ? r.bmi : '-') +
+          ' · 내장지방 ' + (r.visceral != null ? r.visceral : '-');
+        ibList.appendChild(li);
+      });
+    }
+
+    ibSave.addEventListener('click', function () {
+      var date = ibDate.value;
+      var weight = parseFloat(ibWeight.value);
+      var muscle = parseFloat(ibMuscle.value);
+      var fatMass = parseFloat(ibFatMass.value);
+      var fat = parseFloat(ibFat.value);
+      var bmi = parseFloat(ibBmi.value);
+      var visceral = parseInt(ibVisceral.value, 10);
+      if (!date) return setMsg(ibMsg, '측정 날짜를 입력해 주세요.', false);
+      if (isNaN(weight) || weight <= 0 || weight >= 100) return setMsg(ibMsg, '체중은 0보다 크고 100보다 작게 입력해 주세요.', false);
+      if (isNaN(muscle) || muscle <= 0 || muscle >= 100) return setMsg(ibMsg, '골격근량은 0보다 크고 100보다 작게 입력해 주세요.', false);
+      if (isNaN(fatMass) || fatMass <= 0 || fatMass >= 100) return setMsg(ibMsg, '체지방량은 0보다 크고 100보다 작게 입력해 주세요.', false);
+      if (isNaN(fat) || fat <= 0 || fat >= 60) return setMsg(ibMsg, '체지방률은 0보다 크고 60보다 작게 입력해 주세요.', false);
+      if (isNaN(bmi) || bmi <= 0 || bmi >= 60) return setMsg(ibMsg, 'BMI는 0보다 크고 60보다 작게 입력해 주세요.', false);
+      if (isNaN(visceral) || visceral < 1 || visceral > 20) return setMsg(ibMsg, '내장지방레벨은 1~20 사이로 입력해 주세요.', false);
+
+      // 같은 날짜는 덮어씀
+      var rows = readList(IB_KEY).filter(function (r) { return r.date !== date; });
+      rows.push({ date: date, weight: weight, muscle: muscle, fatMass: fatMass, fat: fat, bmi: bmi, visceral: visceral });
+      if (!writeList(IB_KEY, rows)) return setMsg(ibMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+
+      ibWeight.value = ''; ibMuscle.value = ''; ibFatMass.value = '';
+      ibFat.value = ''; ibBmi.value = ''; ibVisceral.value = '';
+      setMsg(ibMsg, '인바디를 저장했습니다.', true);
+      renderInbody();
+    });
+
+    // ---------- 사진 ----------
+    var phDate = document.getElementById('ph-date');
+    var phFile = document.getElementById('ph-file');
+    var phSave = document.getElementById('ph-save');
+    var phMsg = document.getElementById('ph-msg');
+    var phList = document.getElementById('ph-list');
+    var phStatus = document.getElementById('ph-status');
+
+    function renderPhotos() {
+      var rows = readList(PH_KEY);
+      rows.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+      var thisWeek = mondayOf(todayStr());
+      var done = rows.some(function (r) { return mondayOf(r.date) === thisWeek; });
+      phStatus.textContent = done ? '이번 주 사진: 저장했습니다.' : '이번 주 사진: 아직 저장하지 않았습니다.';
+      phStatus.style.color = done ? 'var(--accent)' : 'var(--muted)';
+
+      phList.innerHTML = '';
+      rows.forEach(function (r) {
+        var box = document.createElement('div');
+        box.style.width = 'calc(50% - 4px)';
+        var img = document.createElement('img');
+        img.src = r.data;
+        img.alt = r.date + ' 사진';
+        img.style.width = '100%';
+        img.style.borderRadius = '8px';
+        var cap = document.createElement('div');
+        cap.textContent = r.date;
+        cap.style.fontSize = '13px';
+        cap.style.color = 'var(--muted)';
+        box.appendChild(img);
+        box.appendChild(cap);
+        phList.appendChild(box);
+      });
+    }
+
+    // 사진을 작게 줄여서 글자(데이터) 형태로 바꿈
+    function shrink(file, callback) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        callback(null, canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        callback(new Error('bad image'));
+      };
+      img.src = url;
+    }
+
+    phSave.addEventListener('click', function () {
+      var date = phDate.value;
+      var file = phFile.files && phFile.files[0];
+      if (!date) return setMsg(phMsg, '촬영 날짜를 입력해 주세요.', false);
+      if (!file) return setMsg(phMsg, '사진을 먼저 선택해 주세요.', false);
+
+      shrink(file, function (err, data) {
+        if (err) return setMsg(phMsg, '사진을 읽지 못했습니다. 다른 사진을 골라 주세요.', false);
+        if (data.length > PHOTO_MAX_CHARS) return setMsg(phMsg, '사진이 너무 큽니다. 다른 사진을 골라 주세요.', false);
+
+        // 같은 날짜는 덮어씀
+        var rows = readList(PH_KEY).filter(function (r) { return r.date !== date; });
+        rows.push({ date: date, data: data });
+        if (!writeList(PH_KEY, rows)) return setMsg(phMsg, '저장 공간이 부족합니다. 오래된 사진을 백업 후 정리해 주세요.', false);
+
+        phFile.value = '';
+        setMsg(phMsg, '사진을 저장했습니다.', true);
+        renderPhotos();
+      });
+    });
+
+    ibDate.value = todayStr();
+    phDate.value = todayStr();
+    renderInbody();
+    renderPhotos();
+  })();
+</script>
+
+<script>
+  (function () {
+    var W_KEY = 'weights_v1', M_KEY = 'meals_v1', E_KEY = 'workouts_v1';
+    function getSettings() {
+      var d = { target: 64, kcal: 2600, protMin: 90, protMax: 110, workoutTarget: 4 };
+      try {
+        var raw = localStorage.getItem('settings_v1');
+        var s = raw ? JSON.parse(raw) : {};
+        for (var k in s) { if (typeof s[k] === 'number') d[k] = s[k]; }
+      } catch (e) {}
+      return d;
+    }
+    var S = getSettings();
+    var KCAL_LOW = S.kcal * 0.9, KCAL_HIGH = S.kcal * 1.1;   // 2,600kcal의 ±10%
+    var PROT_LOW = S.protMin, PROT_HIGH = S.protMax;      // 단백질 목표 범위 (g)
+    var WORKOUT_TARGET = S.workoutTarget;
+
+    function readList(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function fmt(d) {
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function mondayOf(dateStr) {
+      var p = dateStr.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return fmt(d);
+    }
+    function sundayOf(monStr) {
+      var p = monStr.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      d.setDate(d.getDate() + 6);
+      return fmt(d);
+    }
+    function inWeek(dateStr, mon, sun) {
+      return dateStr >= mon && dateStr <= sun;
+    }
+
+    var wkWeight = document.getElementById('wk-weight');
+    var wkMeal = document.getElementById('wk-meal');
+    var wkWorkout = document.getElementById('wk-workout');
+
+    function render() {
+      var mon = mondayOf(fmt(new Date()));
+      var sun = sundayOf(mon);
+
+      // 체중: 이번 주 평균, 처음 기록 대비 변화
+      var weights = readList(W_KEY).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var thisWeek = weights.filter(function (r) { return inWeek(r.date, mon, sun); });
+      if (weights.length === 0) {
+        wkWeight.textContent = '체중: 기록이 없습니다.';
+      } else if (thisWeek.length === 0) {
+        wkWeight.textContent = '체중: 이번 주 기록이 없습니다.';
+      } else {
+        var sum = 0;
+        thisWeek.forEach(function (r) { sum += r.kg; });
+        var avg = sum / thisWeek.length;
+        var diff = avg - weights[0].kg;
+        var sign = diff >= 0 ? '+' : '';
+        wkWeight.textContent = '체중: 이번 주 평균 ' + avg.toFixed(1) + 'kg (처음 기록 대비 ' +
+          sign + diff.toFixed(1) + 'kg)';
+      }
+
+      // 식사: 이번 주 중 기록한 날, 칼로리와 단백질이 모두 목표 범위 안인 날
+      var meals = readList(M_KEY).filter(function (m) { return inWeek(m.date, mon, sun); });
+      var byDay = {};
+      meals.forEach(function (m) {
+        if (!byDay[m.date]) byDay[m.date] = { kcal: 0, prot: 0 };
+        byDay[m.date].kcal += m.kcal;
+        byDay[m.date].prot += m.protein;
+      });
+      var dayKeys = Object.keys(byDay);
+      if (dayKeys.length === 0) {
+        wkMeal.textContent = '식사: 이번 주 기록이 없습니다.';
+      } else {
+        var good = dayKeys.filter(function (k) {
+          var d = byDay[k];
+          return d.kcal >= KCAL_LOW && d.kcal <= KCAL_HIGH && d.prot >= PROT_LOW && d.prot <= PROT_HIGH;
+        }).length;
+        wkMeal.textContent = '식사: 기록한 ' + dayKeys.length + '일 중 목표 범위 안 ' + good + '일';
+      }
+
+      // 운동: 이번 주에 운동한 날짜 수
+      var workouts = readList(E_KEY).filter(function (r) { return inWeek(r.date, mon, sun); });
+      var days = {};
+      workouts.forEach(function (r) { days[r.date] = true; });
+      var count = Object.keys(days).length;
+      if (count >= WORKOUT_TARGET) {
+        wkWorkout.textContent = '운동: 이번 주 ' + count + '회 (목표 ' + WORKOUT_TARGET + '회 달성)';
+      } else {
+        wkWorkout.textContent = '운동: 이번 주 ' + count + '회 (목표 ' + WORKOUT_TARGET + '회, ' +
+          (WORKOUT_TARGET - count) + '회 더 필요)';
+      }
+    }
+
+    document.querySelector('nav.bottom button[data-target="screen-progress"]')
+      .addEventListener('click', render);
+    render();
+  })();
+</script>
+
+<script>
+  (function () {
+    var FT_KEY = 'fitness_v1', MC_KEY = 'machines_v1', ST_KEY = 'settings_v1';
+    var DEFAULTS = { target: 64, kcal: 2600, protMin: 90, protMax: 110, workoutTarget: 4 };
+
+    function getSettings() {
+      var d = {};
+      for (var k in DEFAULTS) d[k] = DEFAULTS[k];
+      try {
+        var raw = localStorage.getItem(ST_KEY);
+        var s = raw ? JSON.parse(raw) : {};
+        for (var key in s) { if (typeof s[key] === 'number') d[key] = s[key]; }
+      } catch (e) {}
+      return d;
+    }
+    function readObj(key) {
+      try {
+        var raw = localStorage.getItem(key);
+        var o = raw ? JSON.parse(raw) : {};
+        return (o && typeof o === 'object') ? o : {};
+      } catch (e) { return {}; }
+    }
+    function writeJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (e) { return false; }
+    }
+    function setMsg(el, text, ok) {
+      el.textContent = text;
+      el.style.color = ok ? 'var(--accent)' : '#c0392b';
+    }
+    function nonNeg(v) { return !isNaN(v) && v >= 0; }
+
+    // ---------- 초기 체력 ----------
+    var ftPush = document.getElementById('ft-push');
+    var ftSquat = document.getElementById('ft-squat');
+    var ftPlank = document.getElementById('ft-plank');
+    var ftLat = document.getElementById('ft-lat');
+    var ftChest = document.getElementById('ft-chest');
+    var ftMsg = document.getElementById('ft-msg');
+
+    function renderFitness() {
+      var f = readObj(FT_KEY);
+      ftPush.value = f.push != null ? f.push : '';
+      ftSquat.value = f.squat || '';
+      ftPlank.value = f.plank != null ? f.plank : '';
+      ftLat.value = f.lat != null ? f.lat : '';
+      ftChest.value = f.chest != null ? f.chest : '';
+    }
+
+    document.getElementById('ft-save').addEventListener('click', function () {
+      var push = parseInt(ftPush.value, 10);
+      var plank = parseInt(ftPlank.value, 10);
+      var lat = parseFloat(ftLat.value);
+      var chest = parseFloat(ftChest.value);
+      if (ftPush.value !== '' && !nonNeg(push)) return setMsg(ftMsg, '푸시업 개수는 0 이상으로 입력해 주세요.', false);
+      if (ftPlank.value !== '' && !nonNeg(plank)) return setMsg(ftMsg, '플랭크 시간은 0 이상으로 입력해 주세요.', false);
+      if (ftLat.value !== '' && !nonNeg(lat)) return setMsg(ftMsg, '랫풀다운 무게는 0 이상으로 입력해 주세요.', false);
+      if (ftChest.value !== '' && !nonNeg(chest)) return setMsg(ftMsg, '체스트프레스 무게는 0 이상으로 입력해 주세요.', false);
+
+      var f = {
+        push: ftPush.value === '' ? null : push,
+        squat: ftSquat.value || null,
+        plank: ftPlank.value === '' ? null : plank,
+        lat: ftLat.value === '' ? null : lat,
+        chest: ftChest.value === '' ? null : chest,
+        savedAt: new Date().toISOString().slice(0, 10)
+      };
+      if (!writeJson(FT_KEY, f)) return setMsg(ftMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+      setMsg(ftMsg, '초기 체력을 저장했습니다.', true);
+    });
+
+    // ---------- 머신 목록 ----------
+    var mcList = document.getElementById('mc-list');
+    var mcMsg = document.getElementById('mc-msg');
+
+    function renderMachines() {
+      try {
+        mcList.value = localStorage.getItem(MC_KEY) || '';
+      } catch (e) { mcList.value = ''; }
+    }
+
+    document.getElementById('mc-save').addEventListener('click', function () {
+      var lines = mcList.value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+      try {
+        localStorage.setItem(MC_KEY, lines.join('\n'));
+        setMsg(mcMsg, '머신 ' + lines.length + '개를 저장했습니다.', true);
+      } catch (e) {
+        setMsg(mcMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+      }
+    });
+
+    // ---------- 기준 숫자 ----------
+    var stTarget = document.getElementById('st-target');
+    var stKcal = document.getElementById('st-kcal');
+    var stProtMin = document.getElementById('st-protmin');
+    var stProtMax = document.getElementById('st-protmax');
+    var stWorkout = document.getElementById('st-workout');
+    var stMsg = document.getElementById('st-msg');
+    var stNow = document.getElementById('st-now');
+
+    function renderSettings() {
+      var s = getSettings();
+      stTarget.value = s.target;
+      stKcal.value = s.kcal;
+      stProtMin.value = s.protMin;
+      stProtMax.value = s.protMax;
+      stWorkout.value = s.workoutTarget;
+      stNow.textContent = '현재: 목표 ' + s.target + 'kg, ' + s.kcal + 'kcal, 단백질 ' +
+        s.protMin + '~' + s.protMax + 'g, 주 ' + s.workoutTarget + '회';
+    }
+
+    document.getElementById('st-save').addEventListener('click', function () {
+      var target = parseFloat(stTarget.value);
+      var kcal = parseFloat(stKcal.value);
+      var pmin = parseFloat(stProtMin.value);
+      var pmax = parseFloat(stProtMax.value);
+      var wk = parseInt(stWorkout.value, 10);
+      if (isNaN(target) || target <= 30 || target >= 100) return setMsg(stMsg, '목표 체중은 30보다 크고 100보다 작게 입력해 주세요.', false);
+      if (isNaN(kcal) || kcal < 1000 || kcal > 5000) return setMsg(stMsg, '칼로리는 1,000~5,000 사이로 입력해 주세요.', false);
+      if (isNaN(pmin) || isNaN(pmax) || pmin < 0 || pmin >= pmax) return setMsg(stMsg, '단백질은 하한이 상한보다 작아야 합니다.', false);
+      if (isNaN(wk) || wk < 1 || wk > 7) return setMsg(stMsg, '주 운동 목표는 1~7 사이로 입력해 주세요.', false);
+
+      var s = { target: target, kcal: kcal, protMin: pmin, protMax: pmax, workoutTarget: wk };
+      if (!writeJson(ST_KEY, s)) return setMsg(stMsg, '저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+      setMsg(stMsg, '기준 숫자를 저장했습니다. 앱을 새로고침하면 모든 화면에 반영됩니다.', true);
+      renderSettings();
+    });
+
+    renderFitness();
+    renderMachines();
+    renderSettings();
+  })();
+</script>
+
+<script>
+  (function () {
+    var APP_ID = '64challenge';
+    var FORMAT = 1;
+    var KEYS = ['weights_v1', 'foods_v1', 'meals_v1', 'workouts_v1', 'inbody_v1',
+                'photos_v1', 'fitness_v1', 'machines_v1', 'settings_v1'];
+    var META_KEY = 'backup_meta_v1';
+    var REMIND_DAYS = 14;
+
+    function todayStr() {
+      var d = new Date();
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    function daysBetween(a, b) {
+      var pa = a.split('-'), pb = b.split('-');
+      var ta = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]);
+      var tb = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+      return Math.round((tb - ta) / 86400000);
+    }
+    function setMsg(el, text, ok) {
+      el.textContent = text;
+      el.style.color = ok ? 'var(--accent)' : '#c0392b';
+    }
+    function readMeta() {
+      try { return JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function hasRecords() {
+      var lists = ['weights_v1', 'meals_v1', 'workouts_v1', 'inbody_v1', 'photos_v1'];
+      for (var i = 0; i < lists.length; i++) {
+        try {
+          var arr = JSON.parse(localStorage.getItem(lists[i]) || '[]');
+          if (Array.isArray(arr) && arr.length > 0) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    var lastEl = document.getElementById('bk-last');
+    var banner = document.getElementById('backup-banner');
+
+    function renderStatus() {
+      var meta = readMeta();
+      var today = todayStr();
+      if (meta.last) {
+        var gap = daysBetween(meta.last, today);
+        lastEl.textContent = '마지막 백업: ' + meta.last + ' (' + gap + '일 전)';
+        lastEl.style.color = gap >= REMIND_DAYS ? '#c0392b' : 'var(--muted)';
+      } else {
+        lastEl.textContent = '아직 백업한 적이 없습니다.';
+        lastEl.style.color = 'var(--muted)';
+      }
+
+      // 2주 넘게 백업하지 않았으면 위쪽에 알림 (기록이 있을 때만)
+      var show = false, text = '';
+      if (hasRecords()) {
+        if (!meta.last) { show = true; text = '아직 백업한 적이 없습니다. 설정 화면에서 백업해 주세요.'; }
+        else if (daysBetween(meta.last, today) >= REMIND_DAYS) {
+          show = true;
+          text = '마지막 백업이 ' + daysBetween(meta.last, today) + '일 전입니다. 설정 화면에서 백업해 주세요.';
+        }
+      }
+      banner.hidden = !show;
+      banner.textContent = show ? text : '';
+    }
+
+    // ---------- 백업하기 ----------
+    document.getElementById('bk-export').addEventListener('click', function () {
+      var msg = document.getElementById('bk-export-msg');
+      var data = {};
+      KEYS.forEach(function (k) {
+        try {
+          var v = localStorage.getItem(k);
+          if (v !== null) data[k] = v;
+        } catch (e) {}
+      });
+      var today = todayStr();
+      var payload = { app: APP_ID, format: FORMAT, exportedAt: new Date().toISOString(), data: data };
+      var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '64챌린지_백업_' + today + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+      try { localStorage.setItem(META_KEY, JSON.stringify({ last: today })); } catch (e) {}
+      setMsg(msg, '백업 파일을 내려받았습니다. 이 파일을 안전한 곳에 보관해 주세요.', true);
+      renderStatus();
+    });
+
+    // ---------- 복원하기 ----------
+    document.getElementById('bk-import').addEventListener('click', function () {
+      var msg = document.getElementById('bk-import-msg');
+      var file = document.getElementById('bk-file').files[0];
+      if (!file) return setMsg(msg, '먼저 백업 파일을 골라 주세요.', false);
+
+      var reader = new FileReader();
+      reader.onload = function () {
+        // 1) 파일을 모두 검사한 뒤에만 저장한다 (실패하면 기존 기록은 그대로)
+        var payload;
+        var bad = '백업 파일이 아니거나 손상되었습니다. 기존 기록은 그대로 두었습니다.';
+        try { payload = JSON.parse(reader.result); } catch (e) { return setMsg(msg, bad, false); }
+        if (!payload || payload.app !== APP_ID || payload.format !== FORMAT ||
+            !payload.data || typeof payload.data !== 'object') {
+          return setMsg(msg, bad, false);
+        }
+        for (var k in payload.data) {
+          if (KEYS.indexOf(k) === -1 || typeof payload.data[k] !== 'string') return setMsg(msg, bad, false);
+          try { JSON.parse(payload.data[k]); } catch (e) { return setMsg(msg, bad, false); }
+        }
+
+        // 2) 사용자 확인 후 덮어쓰기
+        var ok = window.confirm('지금 기록을 모두 백업 파일의 내용으로 바꿉니다. 계속할까요?');
+        if (!ok) return setMsg(msg, '복원을 취소했습니다.', false);
+
+        try {
+          KEYS.forEach(function (k) {
+            if (Object.prototype.hasOwnProperty.call(payload.data, k)) localStorage.setItem(k, payload.data[k]);
+            else localStorage.removeItem(k);
+          });
+        } catch (e) {
+          return setMsg(msg, '복원하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', false);
+        }
+        setMsg(msg, '복원했습니다. 화면을 새로고침합니다.', true);
+        setTimeout(function () { window.location.reload(); }, 1200);
+      };
+      reader.onerror = function () { setMsg(msg, '파일을 읽지 못했습니다.', false); };
+      reader.readAsText(file);
+    });
+
+    renderStatus();
+  })();
+</script>
+
+</body>
+</html>
